@@ -1,0 +1,30 @@
+ARG IMAGE_BUILD
+ARG IMAGE_RUNTIME
+
+FROM ${IMAGE_BUILD} AS builder
+ARG NPM_INSTALL_INTERNAL_LIB=false
+
+WORKDIR /build
+RUN npm config set registry https://nexus.concurrent2024.com/repository/npm
+COPY package.json .
+RUN npm install -y --verbose --timing --foreground-scripts --no-audit --loglevel silly
+COPY . .
+RUN echo "${NPM_INSTALL_INTERNAL_LIB}" \
+    && if [ "${NPM_INSTALL_INTERNAL_LIB}" = "true" ]; then npm run install-internal-lib; fi
+RUN npm run build
+
+
+FROM ${IMAGE_RUNTIME}
+ARG IMAGE_BUILD
+ARG IMAGE_RUNTIME
+ARG BRANCH
+ARG REVISION
+LABEL revision="${REVISION}" \
+      branch="${BRANCH}" \
+      build-image="${IMAGE_BUILD}" \
+      runtime-image="${IMAGE_RUNTIME}"
+ENV LANG=C.UTF-8
+ENV TZ=Asia/Shanghai
+
+WORKDIR /frontend
+COPY --from=builder /build/dist /frontend/

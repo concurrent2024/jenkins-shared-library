@@ -1,0 +1,25 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+                      https://maven.apache.org/xsd/settings-1.0.0.xsd">
+    <mirrors>
+        <mirror>
+            <id>nexus</id>
+            <name>nexus maven</name>
+            <url>https://nexus.concurrent2024.com/repository/maven-public/</url>
+            <mirrorOf>*</mirrorOf>
+        </mirror>
+    </mirrors>
+    <servers>
+        <server>
+            <id>maven-releases</id>
+            <username>uploader</username>
+            <password>__PASSWORD__</password>
+        </server>
+        <server>
+            <id>maven-snapshots</id>
+            <username>uploader</username>
+            <password>__PASSWORD__</password>
+        </server>
+    </servers>
+</settings>

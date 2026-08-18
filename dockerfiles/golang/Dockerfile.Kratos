@@ -1,0 +1,54 @@
+ARG IMAGE_BUILD
+ARG IMAGE_RUNTIME
+
+FROM ${IMAGE_BUILD} AS builder
+
+ARG PRIVATE_GIT_HOST="gitlab.concurrent2024.com"
+
+ENV GOPROXY=http://nexus.concurrent2024.com/repository/goproxy.cn,https://goproxy.cn,direct
+ENV GO111MODULE="on"
+ENV GONOSUMDB=*
+ENV GOPRIVATE="$PRIVATE_GIT_HOST"
+ENV NETRC=/root/.netrc
+
+RUN sed -i 's/\w*.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list && \
+    apt update && \
+    apt install -y zip wget git && \
+    wget -q https://nexus.concurrent2024.com/repository/binaries/protobuf/protoc-3.18.1-linux-x86_64.zip && \
+    unzip -d /usr/local protoc-3.18.1-linux-x86_64.zip bin/protoc
+
+WORKDIR /build
+COPY .netrc /root/.netrc
+COPY .gitconfig /root/.gitconfig
+COPY Makefile go.mod go.sum ./
+
+RUN make init
+
+RUN go mod download -x
+
+COPY . .
+
+RUN make build-docker 
+
+
+FROM ${IMAGE_RUNTIME}
+
+ARG IMAGE_BUILD
+ARG IMAGE_RUNTIME
+ARG BRANCH
+ARG REVISION
+
+LABEL revision="${REVISION}" \
+      branch="${BRANCH}" \
+      build-image="${IMAGE_BUILD}" \
+      runtime-image="${IMAGE_RUNTIME}"
+
+ENV LANG=C.UTF-8
+ENV TZ=Asia/Shanghai
+
+RUN sed -i 's/\w*.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list
+
+WORKDIR /app
+COPY --from=builder /build/bin/* .
+
+CMD ["./server", "-conf", "/data/conf"]

@@ -1,0 +1,8 @@
+ARG IMAGE_BUILD
+ARG IMAGE_RUNTIME
+
+FROM ${IMAGE_BUILD} AS builder
+WORKDIR /build
+COPY . .
+RUN mvn -B -f pom.xml -s ./settings.xml dependency:go-offline
+RUN mvn -Dmaven.test.skip=true -s ./settings.xml clean deploy

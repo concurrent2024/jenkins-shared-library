@@ -1,0 +1,8 @@
+#!groovy
+@Library('jenkins-shared-library@develop') _
+
+// 根据不同环境项目配置不同参数
+def map = [:]
+
+// 调用核心通用 Pipeline
+sharedLibraryLib(map)

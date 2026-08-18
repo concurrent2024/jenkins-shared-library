@@ -1,0 +1,13 @@
+# syntax=registry.concurrent2024.com/docker/dockerfile:1
+# 构建npm包并发布到CI仓库
+ARG IMAGE_BUILD
+ARG IMAGE_RUNTIME
+
+FROM ${IMAGE_BUILD} AS builder
+WORKDIR /build
+COPY .npmrc /root/.npmrc
+COPY package.json .
+RUN npm install -y
+COPY . .
+RUN npm run build_lib
+RUN npm run publish_lib

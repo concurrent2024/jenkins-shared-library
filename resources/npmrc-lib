@@ -1,0 +1,4 @@
+registry=http://nexus.concurrent2024.com/repository/npm/
+//nexus.concurrent2024.com/repository/npm-lib-rd/:username=uploader
+//nexus.concurrent2024.com/repository/npm-lib-rd/:_password=__PASSWORD__
+//nexus.concurrent2024.com/repository/npm-lib-rd/:always-auth=true
